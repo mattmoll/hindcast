@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hindcast — LLM observability + evals for .NET</title>
+<meta name="description" content="Hindsight is 20/20. Hindcast is repeatable. Open-source LLM observability and evals for .NET — see every prompt, token and dollar, and test every change against everything that already happened.">
+<meta property="og:title" content="Hindcast — LLM observability + evals for .NET">
+<meta property="og:description" content="Hindsight is 20/20. Hindcast is repeatable. Open-source, self-hostable, .NET-native.">
+<meta property="og:url" content="https://hindcast.io">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230b1020'/%3E%3Ctext x='50' y='72' font-size='64' font-family='Georgia' font-weight='bold' text-anchor='middle' fill='%237dd3fc'%3EH%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a30;
+    --panel-2: #0e1526;
+    --border: #23304f;
+    --text: #dbe4f5;
+    --muted: #8b99b8;
+    --accent: #7dd3fc;
+    --amber: #fbbf24;
+    --green: #4ade80;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 0;
+  }
+  .wordmark { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+  .wordmark span { color: var(--accent); }
+  nav a.gh {
+    color: var(--muted); text-decoration: none; font-size: 14px;
+    border: 1px solid var(--border); padding: 7px 14px; border-radius: 8px;
+    transition: all .15s;
+  }
+  nav a.gh:hover { color: var(--accent); border-color: var(--accent); }
+  .badge {
+    display: inline-block; font-size: 12.5px; color: var(--amber);
+    border: 1px solid #4a3a12; background: #1d1706;
+    padding: 4px 12px; border-radius: 999px; margin-bottom: 22px;
+  }
+  .hero { padding: 64px 0 40px; text-align: center; }
+  h1 {
+    font-size: clamp(30px, 5.4vw, 52px);
+    line-height: 1.12; letter-spacing: -0.025em; font-weight: 800;
+  }
+  h1 .dim { color: var(--muted); font-weight: 700; }
+  h1 .lit { color: var(--accent); }
+  .sub {
+    max-width: 640px; margin: 22px auto 0; color: var(--muted);
+    font-size: clamp(15px, 2vw, 17.5px);
+  }
+  .sub b { color: var(--text); font-weight: 600; }
+
+  /* Waitlist */
+  .signup { margin: 34px auto 10px; max-width: 480px; }
+  .signup form { display: flex; gap: 10px; }
+  .signup input {
+    flex: 1; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 10px; padding: 13px 16px; color: var(--text);
+    font-size: 15px; outline: none;
+  }
+  .signup input:focus { border-color: var(--accent); }
+  .signup button {
+    background: var(--accent); color: #05233a; border: none; border-radius: 10px;
+    padding: 0 22px; font-size: 15px; font-weight: 700; cursor: pointer;
+  }
+  .signup .note { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+  .signup .note a { color: var(--muted); }
+
+  /* Trace mock */
+  .trace {
+    text-align: left; margin: 56px auto 0; max-width: 720px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    font-family: Consolas, "Cascadia Code", monospace; font-size: 13px;
+  }
+  .trace .bar {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 10px 14px; font-family: inherit; color: var(--muted); font-size: 12px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+  .dot.r { background: #ef4444aa; } .dot.y { background: #eab308aa; } .dot.g { background: #22c55eaa; }
+  .trace pre { padding: 16px 18px; overflow-x: auto; line-height: 1.75; }
+  .t-dim { color: var(--muted); }
+  .t-acc { color: var(--accent); }
+  .t-amb { color: var(--amber); }
+  .t-grn { color: var(--green); }
+  .t-red { color: var(--red); }
+
+  /* Pillars */
+  .pillars {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px; padding: 56px 0 8px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px;
+  }
+  .card h3 { font-size: 16.5px; margin-bottom: 8px; }
+  .card h3 span { margin-right: 8px; }
+  .card p { color: var(--muted); font-size: 14px; }
+  .card code {
+    font-family: Consolas, monospace; font-size: 12.5px; color: var(--accent);
+    background: var(--panel-2); padding: 1px 6px; border-radius: 5px;
+  }
+
+  .why { padding: 48px 0 16px; text-align: center; }
+  .why p { max-width: 680px; margin: 0 auto; color: var(--muted); font-size: 15.5px; }
+  .why p b { color: var(--text); }
+
+  footer {
+    margin-top: 64px; border-top: 1px solid var(--border);
+    padding: 28px 0 40px; text-align: center; color: var(--muted); font-size: 13.5px;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="wordmark">Hind<span>cast</span></div>
+      <a class="gh" href="https://github.com/mattmoll/hindcast">GitHub ↗</a>
+    </nav>
+
+    <section class="hero">
+      <div class="badge">🚧 pre-release — being built in public</div>
+      <h1>
+        <span class="dim">Hindsight is 20/20.</span><br>
+        <span class="lit">Hindcast</span> is repeatable.
+      </h1>
+      <p class="sub">
+        Open-source <b>LLM observability + evals for .NET</b>. See every prompt,
+        token and dollar your AI features burn in production — and test every
+        prompt or model change against <b>everything that already happened</b>,
+        straight from <code style="font-family:Consolas,monospace">dotnet test</code>.
+      </p>
+
+      <div class="signup">
+        <!-- TODO: replace BUTTONDOWN_USERNAME with the real Buttondown username
+             (Settings -> Embedding on buttondown.com). Until then the form
+             posts nowhere useful. -->
+        <form action="https://buttondown.com/api/emails/embed-subscribe/BUTTONDOWN_USERNAME"
+              method="post" target="_blank">
+          <input type="email" name="email" placeholder="you@company.com" required>
+          <button type="submit">Join the waitlist</button>
+        </form>
+        <div class="note">
+          Early access + build-in-public updates. No spam, unsubscribe anytime.
+          Or just say hi: <a href="mailto:hello@hindcast.io">hello@hindcast.io</a>
+        </div>
+      </div>
+
+      <div class="trace" aria-hidden="true">
+        <div class="bar">
+          <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+          <span>hindcast — trace 353992f5 · yesterday 16:42 · contoso-support</span>
+        </div>
+        <pre>
+<span class="t-dim">▾</span> POST /chat                                      <span class="t-dim">2,947 ms</span>
+  <span class="t-dim">▾</span> orchestrate_tools                             <span class="t-dim">2,801 ms</span>
+    <span class="t-acc">chat</span> gpt-4o-mini    <span class="t-amb">691 tok</span>   → GetOrderStatus  <span class="t-dim">512 ms</span>
+    <span class="t-grn">execute_tool</span> GetOrderStatus                  <span class="t-dim">304 ms</span>
+    <span class="t-acc">chat</span> gpt-4o-mini    <span class="t-amb">702 tok</span>   → GetShipping…   <span class="t-dim">488 ms</span>
+    <span class="t-grn">execute_tool</span> GetShippingEstimate    <span class="t-dim">"3-5 business days"</span>
+    <span class="t-acc">chat</span> gpt-4o-mini    <span class="t-amb">674 tok</span>   <span class="t-red">✗ eval: answer contradicts tool</span>
+      <span class="t-red">└ replied "guaranteed within 2 business days"</span>
+<span class="t-dim">Σ this trace: 2,067 in / 92 out · $0.0061 · cost by feature: support-chat</span></pre>
+      </div>
+    </section>
+
+    <section class="pillars">
+      <div class="card">
+        <h3><span>🔭</span>Traces that survive a restart</h3>
+        <p>Persistent, searchable history of every LLM call: prompts, responses,
+        tool trees, latency, tokens. Point your existing OTel at it —
+        <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> and you're in. No SDK required.</p>
+      </div>
+      <div class="card">
+        <h3><span>🧪</span>Evals in your CI</h3>
+        <p>Golden datasets from real production traces. LLM-as-judge and rule
+        graders that run with <code>dotnet test</code> and fail the PR when
+        quality regresses. Built on <code>Microsoft.Extensions.AI.Evaluation</code>.</p>
+      </div>
+      <div class="card">
+        <h3><span>🏦</span>Self-hosted, by design</h3>
+        <p>One container, your infrastructure, your data. Built for the teams the
+        cloud-only tools can't serve: banks, insurers, healthcare — the places
+        .NET actually runs.</p>
+      </div>
+    </section>
+
+    <section class="why">
+      <p><b>Why does this exist?</b> The Python world got LangSmith, Langfuse and
+      Braintrust. The .NET world — where the regulated enterprises live — got an
+      HTML report generator and a dev-time dashboard that forgets everything on
+      restart. Hindcast is the missing piece, built in the open.</p>
+    </section>
+
+    <footer>
+      Built in public by <a href="https://x.com/MattCodeJourney">Matias Moll (@MattCodeJourney)</a>
+      · <a href="https://github.com/mattmoll/hindcast">github.com/mattmoll/hindcast</a>
+      · <a href="mailto:hello@hindcast.io">hello@hindcast.io</a>
+      <br>MIT licensed. Hindcast is not affiliated with Microsoft.
+    </footer>
+  </div>
+</body>
+</html>
